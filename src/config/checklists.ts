@@ -5,11 +5,11 @@ export type EntityType =
   | "colaboradores";
 
 export type DateInputMode =
-  | "emission_90d"    // Pide fecha de emisión; calcula vencimiento automático (+90 días)
-  | "year_only"       // Pide solo año de vigencia (INE) -> guarda YYYY-12-31
+  | "emission_90d" // Pide fecha de emisión; calcula vencimiento automático (+90 días)
+  | "year_only" // Pide solo año de vigencia (INE) -> guarda YYYY-12-31
   | "optional_expiry" // Permite elegir "Indefinido" o fecha límite (Poder notarial)
-  | "exact_expiry"    // Pide fecha exacta de vencimiento (Pasaporte / pólizas)
-  | "none";           // Sin vigencia (Acta constitutiva, CURP, Carátula bancaria)
+  | "exact_expiry" // Pide fecha exacta de vencimiento (Pasaporte / pólizas)
+  | "none"; // Sin vigencia (Acta constitutiva, CURP, Carátula bancaria)
 
 export interface PortalDocConfig {
   id: string;
@@ -31,7 +31,8 @@ export const PORTAL_CHECKLISTS: Record<EntityType, PortalDocConfig[]> = {
     {
       id: "csf",
       label: "Constancia de Situación Fiscal (CSF)",
-      helper: "Antigüedad máxima de 3 meses. Captura la fecha de emisión del SAT.",
+      helper:
+        "Antigüedad máxima de 3 meses. Captura la fecha de emisión del SAT.",
       required: true,
       dateMode: "emission_90d",
     },
@@ -176,3 +177,15 @@ export const PORTAL_CHECKLISTS: Record<EntityType, PortalDocConfig[]> = {
     },
   ],
 };
+export function findDocConfig(tipo: EntityType, docId: string) {
+  return PORTAL_CHECKLISTS[tipo].find((doc) => doc.id === docId) ?? null;
+}
+
+export const DOC_LABEL_FALLBACK: Record<string, string> = Object.values(
+  PORTAL_CHECKLISTS,
+)
+  .flat()
+  .reduce<Record<string, string>>((acc, doc) => {
+    if (!acc[doc.id]) acc[doc.id] = doc.label;
+    return acc;
+  }, {});
